@@ -148,7 +148,7 @@ if [ $tool == "all" -o $tool == "binutils" ]; then
   download_and_check https://ftp.gnu.org/gnu/binutils/binutils-2.43.tar.bz2 fed3c3077f0df7a4a1aa47b080b8c53277593ccbb4e5e78b73ffb4e3f265e750
 fi
 if [ $tool == "all" -o $tool == "gcc" ]; then
-  download_and_check https://ftp.gnu.org/gnu/gcc/gcc-6.2.0/gcc-6.2.0.tar.bz2
+  download_and_check https://ftp.gnu.org/gnu/gcc/gcc-6.2.0/gcc-6.2.0.tar.bz2 9944589fc722d3e66308c0ce5257788ebd7872982a718aa2516123940671b7c5
   if [ ! -d $CWD/src/gcc-6.2.0/mpfr ]; then
     cd $CWD/src/gcc-6.2.0 && contrib/download_prerequisites || perror "Failed to download pre-requisite for GCC"
   fi
@@ -164,12 +164,9 @@ if [ $tool == "all" -o $tool == "gcc" ]; then
   popd
 fi
 if [ $tool == "all" -o $tool == "gdb" ]; then
-  download_and_check https://ftp.gnu.org/gnu/gdb/gdb-7.12.1.tar.xz 4607680b973d3ec92c30ad029f1b7dbde3876869e6b3a117d8a7e90081113186
-  echo "Patching GDB..."
-  pwd 
-  pushd $CWD/src/gdb-7.12.1
-  cat $SCRIPT_DIR/gdb-7.12.1-python.patch | patch -p2
-  popd
+  # GDB 7.12.1 does not build with recent host compilers (g++ 11 and later),
+  # so we use GDB 10.2, the newest release that does not require GMP.
+  download_and_check https://ftp.gnu.org/gnu/gdb/gdb-10.2.tar.xz aaa1223d534c9b700a8bec952d9748ee1977513f178727e1bee520ee000b4f29
 fi
 
 # Apply a patch to fix the fdopen macro conflict in zutil.h
@@ -205,7 +202,7 @@ fi
 if [ $tool == "all" -o $tool == "gdb" ]; then
   echo "Building gdb..."
   mkdir -p $CWD/build/gdb && cd $CWD/build/gdb 
-  ../../src/gdb-7.12.1/configure CFLAGS="-Wno-implicit-function-declaration" --prefix=$PREFIX --target=$TARGET --disable-werror --with-python=no || perror "Failed to configure gdb"
+  ../../src/gdb-10.2/configure CFLAGS="-Wno-implicit-function-declaration" --prefix=$PREFIX --target=$TARGET --disable-werror --with-python=no || perror "Failed to configure gdb"
   make -j8 || perror "Failed to make gdb"
   make install
 fi

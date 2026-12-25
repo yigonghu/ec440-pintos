@@ -39,6 +39,10 @@ if [ $os == "Darwin" ]; then
   # Bochs will have trouble finding X11 header files and library
   # We need to set the pkg config path explicitly.
   export PKG_CONFIG_PATH=/opt/X11/lib/pkgconfig
+elif [ $os == "Linux" ]; then
+  # Bochs 2.6.2's config.guess is too old to recognize newer machines such as
+  # aarch64 (e.g., Ubuntu in a VM on Apple Silicon), so we tell it the build type.
+  CFGOPTS="$CFGOPTS --build=`uname -m`-unknown-linux-gnu"
 fi
 WD=$(pwd)
 mkdir plain && cd plain
