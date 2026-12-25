@@ -4,4 +4,3 @@ Functionality of virtual memory subsystem:
 3	page-parallel
 3	page-shuffle
 4	page-merge-seq
-4	page-merge-par

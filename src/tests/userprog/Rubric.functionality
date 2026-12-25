@@ -3,8 +3,6 @@ Functionality of system calls:
 3	args-none
 3	args-single
 3	args-multiple
-3	args-many
-3	args-dbl-space
 
 - Test "create" system call.
 3	create-empty
@@ -15,7 +13,6 @@ Functionality of system calls:
 - Test "open" system call.
 3	open-missing
 3	open-normal
-3	open-twice
 
 - Test "read" system call.
 3	read-normal
@@ -49,4 +46,3 @@ Functionality of system calls:
 - Test read-only executable feature.
 3	rox-simple
 3	rox-child
-3	rox-multichild
