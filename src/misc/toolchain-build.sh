@@ -166,6 +166,8 @@ fi
 if [ $tool == "all" -o $tool == "gdb" ]; then
   # GDB 7.12.1 does not build with recent host compilers (g++ 11 and later),
   # so we use GDB 10.2, the newest release that does not require GMP.
+  # GDB needs expat (XML support) to talk to the GDB stub of recent QEMU
+  # versions; without it, "target remote" fails with "g packet reply is too long".
   download_and_check https://ftp.gnu.org/gnu/gdb/gdb-10.2.tar.xz aaa1223d534c9b700a8bec952d9748ee1977513f178727e1bee520ee000b4f29
 fi
 
@@ -202,7 +204,7 @@ fi
 if [ $tool == "all" -o $tool == "gdb" ]; then
   echo "Building gdb..."
   mkdir -p $CWD/build/gdb && cd $CWD/build/gdb 
-  ../../src/gdb-10.2/configure CFLAGS="-Wno-implicit-function-declaration" --prefix=$PREFIX --target=$TARGET --disable-werror --with-python=no || perror "Failed to configure gdb"
+  ../../src/gdb-10.2/configure CFLAGS="-Wno-implicit-function-declaration" --prefix=$PREFIX --target=$TARGET --disable-werror --with-python=no --with-expat || perror "Failed to configure gdb (on Ubuntu, install libexpat1-dev)"
   make -j8 || perror "Failed to make gdb"
   make install
 fi
